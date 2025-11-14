@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Cut Plan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050607;
+      --card: #101216;
+      --card-soft: #171a20;
+      --accent: #f5f5f5;
+      --accent-soft: #cfd2da;
+      --danger: #ff4d4d;
+      --success: #5ee08a;
+      --orange: #ffb347;
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", sans-serif;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+      --border-subtle: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #181c25 0, #050607 40%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto 32px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 4px;
+    }
+
+    .title-block p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--accent-soft);
+    }
+
+    .date-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(135deg, #151822, #0b0d11);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #101216, #08090c);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px;
+      box-shadow: var(--shadow-soft);
+      border: var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.8;
+    }
+
+    /* Status-Karte oben */
+
+    .status-card {
+      background: radial-gradient(circle at top, #222636, #10131c 55%);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 14px 14px 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .status-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .status-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-soft);
+      margin-bottom: 4px;
+    }
+
+    .status-date {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .status-training {
+      font-size: 0.78rem;
+      color: var(--accent-soft);
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+
+    .status-card.status-green {
+      border-color: rgba(94, 224, 138, 0.9);
+      box-shadow: 0 0 28px rgba(94, 224, 138, 0.35);
+    }
+
+    .status-card.status-green .status-badge {
+      border-color: rgba(94, 224, 138, 0.9);
+      background: radial-gradient(circle at top, #5ee08a, #182b1f 75%);
+      color: #020304;
+    }
+
+    .status-card.status-orange {
+      border-color: rgba(255, 179, 71, 0.9);
+      box-shadow: 0 0 24px rgba(255, 179, 71, 0.32);
+    }
+
+    .status-card.status-orange .status-badge {
+      border-color: rgba(255, 179, 71, 0.9);
+      background: radial-gradient(circle at top, #ffb347, #3b2814 75%);
+      color: #020304;
+    }
+
+    .status-card.status-red {
+      border-color: rgba(255, 77, 77, 0.9);
+      box-shadow: 0 0 24px rgba(255, 77, 77, 0.32);
+    }
+
+    .status-card.status-red .status-badge {
+      border-color: rgba(255, 77, 77, 0.9);
+      background: radial-gradient(circle at top, #ff4d4d, #3b1515 75%);
+      color: #020304;
+    }
+
+    /* Phasen / Wochen */
+
+    .phase-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phase-pill {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-align: center;
+      color: var(--accent-soft);
+      background: #07080c;
+      opacity: 0.8;
+    }
+
+    .phase-pill span {
+      display: block;
+      font-size: 0.65rem;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .phase-pill.active {
+      border-color: rgba(94, 224, 138, 0.9);
+      background: radial-gradient(circle at top, #3a5b45, #070a0c 65%);
+      color: #f4fff8;
+      opacity: 1;
+      box-shadow: 0 0 18px rgba(94, 224, 138, 0.3);
+    }
+
+    .week-selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .week-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .week-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .week-phase-label {
+      font-size: 0.78rem;
+      color: var(--accent-soft);
+    }
+
+    .week-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .week-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #05070a;
+      color: #fff;
+      font-size: 0.7rem;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .week-btn.active {
+      border-color: rgba(94, 224, 138, 0.9);
+      background: radial-gradient(circle at top, #5ee08a, #182b1f 75%);
+      color: #020304;
+      font-weight: 600;
+      box-shadow: 0 0 12px rgba(94, 224, 138, 0.4);
+    }
+
+    .week-btn:active {
+      transform: scale(0.96);
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .week-box {
+      background: #0b0d11;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.78rem;
+    }
+
+    .week-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-soft);
+      margin-bottom: 4px;
+    }
+
+    .week-main {
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .week-sub {
+      font-size: 0.72rem;
+      color: var(--accent-soft);
+    }
+
+    .week-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.7rem;
+      color: var(--accent-soft);
+      opacity: 0.9;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    /* Makros / Tracker */
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .macro-box {
+      background: radial-gradient(circle at top left, #202637 0, #0e1016 60%);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .macro-label {
+      font-size: 0.78rem;
+      color: var(--accent-soft);
+      margin-bottom: 4px;
+    }
+
+    .macro-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .macro-sub {
+      font-size: 0.72rem;
+      color: var(--accent-soft);
+      margin-top: 4px;
+    }
+
+    .macro-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #05060a;
+      color: #fff;
+      font-size: 0.8rem;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .macro-pill-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--accent-soft);
+    }
+
+    .macro-pill-row span {
+      white-space: nowrap;
+    }
+
+    .macro-pill-row strong {
+      color: var(--accent);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--accent-soft);
+      margin-top: 4px;
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: #0b0d11;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .checkbox-wrapper {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-wrapper.checked {
+      background: radial-gradient(circle at top, #5ee08a, #1a3b25 70%);
+      border-color: transparent;
+    }
+
+    .checkbox-wrapper span {
+      font-size: 14px;
+    }
+
+    .task-main {
+      font-size: 0.86rem;
+    }
+
+    .task-sub {
+      font-size: 0.7rem;
+      color: var(--accent-soft);
+    }
+
+    .task-tag {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .water-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .water-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--accent-soft);
+    }
+
+    .pill-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: #fff;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 0.7rem;
+      color: var(--accent-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      opacity: 0.8;
+    }
+
+    .reset-btn {
+      border: none;
+      background: rgba(255, 77, 77, 0.1);
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.96);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-soft);
+    }
+
+    /* Gewicht / Chart */
+
+    .weight-chart-wrapper {
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #05070b;
+      padding: 8px;
+    }
+
+    #weight-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-block">
+        <h1>Daily Cut</h1>
+        <p>Fokus: Kalorien, Protein, Bewegung – jeden Tag.</p>
+      </div>
+      <div class="date-pill" id="date-pill">Heute</div>
+    </header>
+
+    <!-- Tages-Status oben -->
+    <section class="status-card" id="day-status-card">
+      <div class="status-inner">
+        <div class="status-main">
+          <div class="status-title">Heutiger Tag</div>
+          <div class="status-date" id="status-date">–</div>
+          <div class="status-training" id="status-training">Heute: –</div>
+        </div>
+        <div class="status-badge" id="status-badge">Status: –</div>
+      </div>
+    </section>
+
+    <!-- PLAN & PHASEN -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Plan &amp; Phasen</h2>
+        <span class="tag">4 Wochen</span>
+      </div>
+
+      <div class="phase-row">
+        <div class="phase-pill" data-week-pill="1">
+          W1 Reset
+          <span>Stoffwechsel normalisieren</span>
+        </div>
+        <div class="phase-pill" data-week-pill="2">
+          W2 Defizit
+          <span>Abnahme aktivieren</span>
+        </div>
+        <div class="phase-pill" data-week-pill="3">
+          W3 Turbo
+          <span>Fokus &amp; Intensität</span>
+        </div>
+        <div class="phase-pill" data-week-pill="4">
+          W4 Stabil
+          <span>Form halten</span>
+        </div>
+      </div>
+
+      <div class="week-selector">
+        <div class="week-info">
+          <div class="week-title" id="week-title">Woche 1 – Reset</div>
+          <div class="week-phase-label" id="week-phase-label">
+            Stoffwechsel beruhigen, Konstanz reinbringen.
+          </div>
+        </div>
+        <div class="week-buttons">
+          <button class="week-btn" data-week-btn="1">1</button>
+          <button class="week-btn" data-week-btn="2">2</button>
+          <button class="week-btn" data-week-btn="3">3</button>
+          <button class="week-btn" data-week-btn="4">4</button>
+        </div>
+      </div>
+
+      <div class="week-grid">
+        <div class="week-box">
+          <div class="week-label">Ernährung</div>
+          <div class="week-main" id="week-calories">
+            2100–2200 kcal, 150–160 g Protein
+          </div>
+          <div class="week-sub" id="week-nutrition-sub">
+            Fokus: saubere Mahlzeiten, kein Hardcore-Defizit, Körper entspannen.
+          </div>
+        </div>
+        <div class="week-box">
+          <div class="week-label">Training</div>
+          <div class="week-main" id="week-training">
+            3× Home Workout, 8–9k Schritte
+          </div>
+          <div class="week-sub" id="week-training-sub">
+            Lockere Intensität, Technik sauber, Routine aufbauen.
+          </div>
+        </div>
+      </div>
+
+      <div class="week-meta">
+        <span id="current-week-label">Aktuelle Woche: 1 / 4</span>
+        <span id="start-date-label">Start: –</span>
+      </div>
+    </section>
+
+    <!-- Ernährung & Makros -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Ernährung</h2>
+        <span class="tag">Kalorien &amp; Protein</span>
+      </div>
+
+      <div class="macro-grid">
+        <!-- Kalorien -->
+        <div class="macro-box">
+          <div class="macro-label">Kalorien heute</div>
+          <div class="macro-value" id="calories-display">0 / 1800</div>
+          <div class="macro-sub" id="calories-remaining">Rest: 1800 kcal</div>
+          <div class="macro-input-row">
+            <input
+              type="number"
+              id="calories-input"
+              placeholder="Heutige Kalorien"
+              inputmode="decimal"
+            />
+            <button class="pill-btn" id="calories-add-btn">Setzen</button>
+          </div>
+        </div>
+
+        <!-- Protein -->
+        <div class="macro-box">
+          <div class="macro-label">Protein heute</div>
+          <div class="macro-value" id="protein-display">0 g / 170 g</div>
+          <div class="macro-sub" id="protein-remaining">Rest: 170 g</div>
+          <div class="macro-input-row">
+            <input
+              type="number"
+              id="protein-input"
+              placeholder="Heutiges Protein (g)"
+              inputmode="decimal"
+            />
+            <button class="pill-btn" id="protein-add-btn">Setzen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="macro-pill-row">
+        <span>Kalorienziel: <strong id="calories-goal-label">1800 kcal</strong></span>
+        <span>Proteinziel: <strong id="protein-goal-label">170 g</strong></span>
+      </div>
+      <div class="hint">
+        Ziele sind je nach Woche fest vorgegeben. Du trägst nur ein, was du erreicht hast.
+      </div>
+    </section>
+
+    <!-- Daily To-Do -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Daily To-Do</h2>
+        <span class="tag">Training &amp; Bewegung</span>
+      </div>
+
+      <div class="tasks-list" id="tasks-list">
+        <!-- Tasks werden per JS gerendert -->
+      </div>
+
+      <div class="water-row">
+        <span class="badge">Hydration</span>
+        <div class="water-controls">
+          <button class="pill-btn" id="water-minus">- 0,5 L</button>
+          <span id="water-display">0 / 3,0 L</span>
+          <button class="pill-btn" id="water-plus">+ 0,5 L</button>
+        </div>
+      </div>
+      <div class="hint">
+        Ziel: 2,5–3 L Wasser pro Tag. Klick einfach nach jedem Glas/Bottle.
+      </div>
+    </section>
+
+    <!-- Schritte / NEAT -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Steps &amp; NEAT</h2>
+        <span class="tag">Alltagsbewegung</span>
+      </div>
+      <div class="macro-box">
+        <div class="macro-label">Schritte heute</div>
+        <div class="macro-value" id="steps-display">0 / 10000</div>
+        <div class="macro-sub" id="steps-remaining">Rest: 10000 Schritte</div>
+        <div class="macro-input-row">
+          <input
+            type="number"
+            id="steps-input"
+            placeholder="Schritte laut Uhr / Handy"
+            inputmode="decimal"
+          />
+          <button class="pill-btn" id="steps-set-btn">Setzen</button>
+        </div>
+      </div>
+      <div class="hint">
+        Ziel ist fest: 10.000 Schritte pro Tag.
+      </div>
+    </section>
+
+    <!-- Gewicht & Verlauf -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Gewicht</h2>
+        <span class="tag">Verlauf 4 Wochen</span>
+      </div>
+      <div class="macro-box">
+        <div class="macro-label">Heutiges Gewicht</div>
+        <div class="macro-input-row">
+          <input
+            type="number"
+            id="weight-input"
+            placeholder="z.B. 82.4"
+            step="0.1"
+            inputmode="decimal"
+          />
+          <button class="pill-btn" id="weight-set-btn">Setzen</button>
+        </div>
+        <div class="macro-sub" id="weight-last-label">Letzter Eintrag: –</div>
+      </div>
+      <div class="hint">
+        Y-Achse: 70–90 kg · X-Achse: 0–4 (Wochenabschnitte).
+      </div>
+      <div class="weight-chart-wrapper">
+        <canvas id="weight-chart" width="400" height="200"></canvas>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Speichert alles lokal auf deinem Gerät (kein Account, kein Cloud).</span>
+      <button class="reset-btn" id="reset-day">Heutigen Tag zurücksetzen</button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "nico_daily_cut_v1";
+      const STEPS_GOAL = 10000;
+      const WATER_GOAL = 3;
+
+      function getDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatDateDE(date) {
+        return new Intl.DateTimeFormat("de-DE", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        }).format(date);
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return {
+              settings: {
+                caloriesGoal: 1800,
+                proteinGoal: 170,
+                stepsGoal: STEPS_GOAL,
+                waterGoal: WATER_GOAL,
+                planStart: null,
+                currentWeek: 1,
+              },
+              days: {},
+            };
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed.settings) parsed.settings = {};
+          parsed.settings.caloriesGoal = parsed.settings.caloriesGoal ?? 1800;
+          parsed.settings.proteinGoal = parsed.settings.proteinGoal ?? 170;
+          parsed.settings.stepsGoal = STEPS_GOAL;
+          parsed.settings.waterGoal = WATER_GOAL;
+          parsed.settings.planStart = parsed.settings.planStart ?? null;
+          parsed.settings.currentWeek = parsed.settings.currentWeek ?? 1;
+          parsed.days = parsed.days ?? {};
+          return parsed;
+        } catch (e) {
+          console.error("Load error", e);
+          return {
+            settings: {
+              caloriesGoal: 1800,
+              proteinGoal: 170,
+              stepsGoal: STEPS_GOAL,
+              waterGoal: WATER_GOAL,
+              planStart: null,
+              currentWeek: 1,
+            },
+            days: {},
+          };
+        }
+      }
+
+      function saveData(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          console.error("Save error", e);
+        }
+      }
+
+      // Wochen-Konfiguration: Ernährung + Training pro Phase + Ziele
+      const weekConfigs = {
+        1: {
+          title: "Woche 1 – Reset",
+          phase: "Stoffwechsel beruhigen, Routine aufbauen.",
+          caloriesDisplay: "2100–2200 kcal",
+          proteinDisplay: "150–160 g Protein",
+          calGoal: 2200,
+          proteinGoal: 160,
+          nutritionSub:
+            "Saubere Basics, kein Hardcore-Defizit, viel Protein & Gemüse.",
+          trainingMain: "3× Home Workout, 8–9k Schritte",
+          trainingSub:
+            "Leicht bis moderat, Fokus auf Technik & Gewohnheit.",
+        },
+        2: {
+          title: "Woche 2 – Defizit aktivieren",
+          phase: "Kaloriendefizit sauber fahren.",
+          caloriesDisplay: "1750–1900 kcal",
+          proteinDisplay: "160–170 g Protein",
+          calGoal: 1900,
+          proteinGoal: 170,
+          nutritionSub:
+            "Defizit spürbar, aber machbar. Weiter viel Protein, wenig Snacks.",
+          trainingMain: "3× Home Workout, 10k Schritte, 1× HIIT",
+          trainingSub:
+            "Etwas höhere Intensität, erste Cardio-Impulse.",
+        },
+        3: {
+          title: "Woche 3 – Turbo",
+          phase: "Fokus & Intensität hochfahren.",
+          caloriesDisplay: "1700–1850 kcal",
+          proteinDisplay: "170 g Protein",
+          calGoal: 1850,
+          proteinGoal: 170,
+          nutritionSub:
+            "2 Low-Carb-Tage, sehr strukturierte Mahlzeiten, kein Alkohol.",
+          trainingMain: "3× Home Workout, 10–12k Schritte, 2× HIIT",
+          trainingSub:
+            "Deutlicher Trainingsreiz, aber Schlaf & Regeneration im Blick.",
+        },
+        4: {
+          title: "Woche 4 – Stabilisieren",
+          phase: "Form festigen, System nicht überfahren.",
+          caloriesDisplay: "1800–1900 kcal",
+          proteinDisplay: "170 g Protein",
+          calGoal: 1900,
+          proteinGoal: 170,
+          nutritionSub:
+            "Leichtes Defizit, 1 Refeed-Tag auf Erhaltungskalorien.",
+          trainingMain: "3× Home Workout, 12k Schritte, 1× HIIT",
+          trainingSub:
+            "Gewohnheiten festigen, Fokus auf Nachhaltigkeit.",
+        },
+      };
+
+      const data = loadData();
+      const todayKey = getDateKey();
+      if (!data.days[todayKey]) {
+        data.days[todayKey] = {
+          calories: 0,
+          protein: 0,
+          steps: 0,
+          water: 0,
+          tasks: {},
+          weight: null,
+        };
+      } else if (data.days[todayKey] && typeof data.days[todayKey].weight === "undefined") {
+        data.days[todayKey].weight = null;
+      }
+
+      const today = data.days[todayKey];
+      const settings = data.settings;
+
+      // Plan-Start setzen, falls noch nicht vorhanden
+      if (!settings.planStart) {
+        settings.planStart = todayKey;
+      }
+
+      const startDate = parseDateKey(settings.planStart);
+      const todayDate = parseDateKey(todayKey);
+      const diffMs = todayDate - startDate;
+      const diffDays = Math.floor(diffMs / 86400000);
+      const inferredWeek = Math.min(4, Math.max(1, Math.floor(diffDays / 7) + 1));
+      if (!settings.currentWeek) {
+        settings.currentWeek = inferredWeek;
+      } else {
+        // wenn Datum deutlich weiter, aktuelle Woche anpassen
+        settings.currentWeek = Math.min(4, Math.max(1, inferredWeek));
+      }
+
+      function syncGoalsWithWeek() {
+        const week = settings.currentWeek || 1;
+        const cfg = weekConfigs[week] || weekConfigs[1];
+        settings.caloriesGoal = cfg.calGoal;
+        settings.proteinGoal = cfg.proteinGoal;
+        settings.stepsGoal = STEPS_GOAL;
+      }
+
+      syncGoalsWithWeek();
+
+      const defaultTasks = [
+        {
+          id: "workout",
+          title: "Home Workout (Kurzhanteln)",
+          subtitle: "Ganzkörper 30–45 Min",
+          tag: "Training",
+        },
+        {
+          id: "neat-walk",
+          title: "NEAT Walk",
+          subtitle: "Mind. 20 Min lockeres Gehen",
+          tag: "Bewegung",
+        },
+        {
+          id: "hiit",
+          title: "HIIT / Intervall",
+          subtitle: "10–15 Min (2–3× / Woche)",
+          tag: "Puls",
+        },
+        {
+          id: "sleep",
+          title: "Schlaf 7+ Stunden",
+          subtitle: "Schlüssel für Fettverlust & Recovery",
+          tag: "Recovery",
+        },
+      ];
+
+      // UI-Elemente holen
+      const datePill = document.getElementById("date-pill");
+      const now = new Date();
+      const shortFormatter = new Intl.DateTimeFormat("de-DE", {
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+      });
+      datePill.textContent = shortFormatter.format(now);
+
+      // Status-Karte
+      const statusCard = document.getElementById("day-status-card");
+      const statusDateEl = document.getElementById("status-date");
+      const statusTrainingEl = document.getElementById("status-training");
+      const statusBadge = document.getElementById("status-badge");
+      const longFormatter = new Intl.DateTimeFormat("de-DE", {
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+
+      // Week / Phasen UI
+      const weekTitleEl = document.getElementById("week-title");
+      const weekPhaseLabelEl = document.getElementById("week-phase-label");
+      const weekCaloriesEl = document.getElementById("week-calories");
+      const weekNutritionSubEl = document.getElementById("week-nutrition-sub");
+      const weekTrainingEl = document.getElementById("week-training");
+      const weekTrainingSubEl = document.getElementById("week-training-sub");
+      const currentWeekLabel = document.getElementById("current-week-label");
+      const startDateLabel = document.getElementById("start-date-label");
+      const weekButtons = document.querySelectorAll("[data-week-btn]");
+      const weekPills = document.querySelectorAll("[data-week-pill]");
+
+      // Ernährung / Makros
+      const caloriesDisplay = document.getElementById("calories-display");
+      const caloriesRemaining = document.getElementById("calories-remaining");
+      const caloriesInput = document.getElementById("calories-input");
+      const caloriesAddBtn = document.getElementById("calories-add-btn");
+      const caloriesGoalLabel = document.getElementById("calories-goal-label");
+
+      const proteinDisplay = document.getElementById("protein-display");
+      const proteinRemaining = document.getElementById("protein-remaining");
+      const proteinInput = document.getElementById("protein-input");
+      const proteinAddBtn = document.getElementById("protein-add-btn");
+      const proteinGoalLabel = document.getElementById("protein-goal-label");
+
+      // Schritte / Wasser / Tasks
+      const stepsDisplay = document.getElementById("steps-display");
+      const stepsRemaining = document.getElementById("steps-remaining");
+      const stepsInput = document.getElementById("steps-input");
+      const stepsSetBtn = document.getElementById("steps-set-btn");
+
+      const waterDisplay = document.getElementById("water-display");
+      const waterPlus = document.getElementById("water-plus");
+      const waterMinus = document.getElementById("water-minus");
+
+      const tasksList = document.getElementById("tasks-list");
+      const resetDayBtn = document.getElementById("reset-day");
+
+      // Gewicht
+      const weightInput = document.getElementById("weight-input");
+      const weightSetBtn = document.getElementById("weight-set-btn");
+      const weightLastLabel = document.getElementById("weight-last-label");
+      const weightCanvas = document.getElementById("weight-chart");
+
+      function updateWeekUI() {
+        const week = settings.currentWeek || 1;
+        const cfg = weekConfigs[week] || weekConfigs[1];
+
+        weekTitleEl.textContent = cfg.title;
+        weekPhaseLabelEl.textContent = cfg.phase;
+        weekCaloriesEl.textContent = `${cfg.caloriesDisplay}, ${cfg.proteinDisplay}`;
+        weekNutritionSubEl.textContent = cfg.nutritionSub;
+        weekTrainingEl.textContent = cfg.trainingMain;
+        weekTrainingSubEl.textContent = cfg.trainingSub;
+
+        currentWeekLabel.textContent = `Aktuelle Woche: ${week} / 4`;
+        startDateLabel.textContent = `Start: ${formatDateDE(startDate)}`;
+
+        weekButtons.forEach((btn) => {
+          const w = parseInt(btn.getAttribute("data-week-btn"), 10);
+          if (w === week) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+
+        weekPills.forEach((pill) => {
+          const w = parseInt(pill.getAttribute("data-week-pill"), 10);
+          if (w === week) {
+            pill.classList.add("active");
+          } else {
+            pill.classList.remove("active");
+          }
+        });
+      }
+
+      function updateStatusCard() {
+        const week = settings.currentWeek || 1;
+        const cfg = weekConfigs[week] || weekConfigs[1];
+
+        statusDateEl.textContent = longFormatter.format(now);
+        statusTrainingEl.textContent = `Heute: ${cfg.trainingMain}`;
+        statusBadge.textContent = "Status: –";
+
+        statusCard.classList.remove("status-green", "status-orange", "status-red");
+
+        const calGoal = cfg.calGoal;
+        const protGoal = cfg.proteinGoal;
+        const stepsGoal = STEPS_GOAL;
+
+        const calories = today.calories ?? 0;
+        const protein = today.protein ?? 0;
+        const steps = today.steps ?? 0;
+        const workoutDone = !!today.tasks["workout"];
+
+        let successCount = 0;
+        if (workoutDone) successCount++;
+        if (steps >= stepsGoal) successCount++;
+        if (protein >= protGoal) successCount++;
+        if (calories > 0 && calories <= calGoal) successCount++;
+
+        if (successCount === 4) {
+          statusCard.classList.add("status-green");
+          statusBadge.textContent = "Status: Grün";
+        } else if (successCount >= 3) {
+          statusCard.classList.add("status-orange");
+          statusBadge.textContent = "Status: Orange";
+        } else if (successCount > 0) {
+          statusCard.classList.add("status-red");
+          statusBadge.textContent = "Status: Rot";
+        } else {
+          statusBadge.textContent = "Status: –";
+        }
+      }
+
+      weekButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const week = parseInt(btn.getAttribute("data-week-btn"), 10);
+          if (week >= 1 && week <= 4) {
+            settings.currentWeek = week;
+            syncGoalsWithWeek();
+            saveData(data);
+            updateWeekUI();
+            updateNutritionUI();
+            updateStepsUI();
+            updateStatusCard();
+          }
+        });
+      });
+
+      weekPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const week = parseInt(pill.getAttribute("data-week-pill"), 10);
+          if (week >= 1 && week <= 4) {
+            settings.currentWeek = week;
+            syncGoalsWithWeek();
+            saveData(data);
+            updateWeekUI();
+            updateNutritionUI();
+            updateStepsUI();
+            updateStatusCard();
+          }
+        });
+      });
+
+      function updateNutritionUI() {
+        const calGoal = settings.caloriesGoal ?? 1800;
+        const protGoal = settings.proteinGoal ?? 170;
+
+        const calories = today.calories ?? 0;
+        const protein = today.protein ?? 0;
+
+        caloriesDisplay.textContent = `${calories} / ${calGoal}`;
+        const calRest = Math.max(calGoal - calories, 0);
+        caloriesRemaining.textContent = `Rest: ${calRest} kcal`;
+
+        proteinDisplay.textContent = `${protein} g / ${protGoal} g`;
+        const protRest = Math.max(protGoal - protein, 0);
+        proteinRemaining.textContent = `Rest: ${protRest} g`;
+
+        caloriesGoalLabel.textContent = `${calGoal} kcal`;
+        proteinGoalLabel.textContent = `${protGoal} g`;
+      }
+
+      function updateStepsUI() {
+        const goal = STEPS_GOAL;
+        const steps = today.steps ?? 0;
+        stepsDisplay.textContent = `${steps} / ${goal}`;
+        const rest = Math.max(goal - steps, 0);
+        stepsRemaining.textContent = `Rest: ${rest} Schritte`;
+      }
+
+      function updateWaterUI() {
+        const goal = WATER_GOAL;
+        const water = today.water ?? 0;
+        waterDisplay.textContent = `${water.toFixed(1)} / ${goal.toFixed(1)} L`;
+      }
+
+      function renderTasks() {
+        tasksList.innerHTML = "";
+        defaultTasks.forEach((task) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "task";
+
+          const left = document.createElement("div");
+          left.className = "task-left";
+
+          const checkbox = document.createElement("div");
+          checkbox.className = "checkbox-wrapper";
+          if (today.tasks[task.id]) {
+            checkbox.classList.add("checked");
+          }
+          const checkMark = document.createElement("span");
+          checkMark.textContent = "✓";
+          checkbox.appendChild(checkMark);
+
+          checkbox.addEventListener("click", () => {
+            const current = !!today.tasks[task.id];
+            today.tasks[task.id] = !current;
+            if (today.tasks[task.id]) {
+              checkbox.classList.add("checked");
+            } else {
+              checkbox.classList.remove("checked");
+            }
+            saveData(data);
+            updateStatusCard();
+          });
+
+          const textContainer = document.createElement("div");
+          const titleEl = document.createElement("div");
+          titleEl.className = "task-main";
+          titleEl.textContent = task.title;
+          const subEl = document.createElement("div");
+          subEl.className = "task-sub";
+          subEl.textContent = task.subtitle;
+          textContainer.appendChild(titleEl);
+          textContainer.appendChild(subEl);
+
+          left.appendChild(checkbox);
+          left.appendChild(textContainer);
+
+          const tag = document.createElement("div");
+          tag.className = "task-tag";
+          tag.textContent = task.tag;
+
+          wrapper.appendChild(left);
+          wrapper.appendChild(tag);
+
+          tasksList.appendChild(wrapper);
+        });
+      }
+
+      // Events Ernährung
+      caloriesAddBtn.addEventListener("click", () => {
+        const value = parseInt(caloriesInput.value, 10);
+        if (!isNaN(value) && value >= 0) {
+          today.calories = value;
+          caloriesInput.value = "";
+          updateNutritionUI();
+          saveData(data);
+          updateStatusCard();
+        }
+      });
+
+      proteinAddBtn.addEventListener("click", () => {
+        const value = parseInt(proteinInput.value, 10);
+        if (!isNaN(value) && value >= 0) {
+          today.protein = value;
+          proteinInput.value = "";
+          updateNutritionUI();
+          saveData(data);
+          updateStatusCard();
+        }
+      });
+
+      // Events Schritte
+      stepsSetBtn.addEventListener("click", () => {
+        const value = parseInt(stepsInput.value, 10);
+        if (!isNaN(value) && value >= 0) {
+          today.steps = value;
+          stepsInput.value = "";
+          updateStepsUI();
+          saveData(data);
+          updateStatusCard();
+        }
+      });
+
+      // Events Wasser
+      waterPlus.addEventListener("click", () => {
+        today.water = (today.water ?? 0) + 0.5;
+        updateWaterUI();
+        saveData(data);
+      });
+
+      waterMinus.addEventListener("click", () => {
+        today.water = Math.max((today.water ?? 0) - 0.5, 0);
+        updateWaterUI();
+        saveData(data);
+      });
+
+      // Gewicht / Chart
+
+      function updateWeightLabel() {
+        const w = today.weight;
+        if (typeof w === "number") {
+          weightLastLabel.textContent = `Heutiger Eintrag: ${w.toFixed(1)} kg`;
+          weightInput.value = w.toString();
+        } else {
+          weightLastLabel.textContent = "Heutiger Eintrag: –";
+          weightInput.value = "";
+        }
+      }
+
+      function renderWeightChart() {
+        if (!weightCanvas || !weightCanvas.getContext) return;
+        const ctx = weightCanvas.getContext("2d");
+        const width = weightCanvas.width;
+        const height = weightCanvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const paddingLeft = 40;
+        const paddingRight = 10;
+        const paddingTop = 15;
+        const paddingBottom = 25;
+        const chartWidth = width - paddingLeft - paddingRight;
+        const chartHeight = height - paddingTop - paddingBottom;
+
+        const minW = 70;
+        const maxW = 90;
+
+        function yForWeight(w) {
+          const clamped = Math.min(maxW, Math.max(minW, w));
+          const t = (clamped - minW) / (maxW - minW);
+          return height - paddingBottom - t * chartHeight;
+        }
+
+        // Hintergrund minimal
+        ctx.fillStyle = "#05070b";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1;
+
+        // horizontale Linien: 70, 80, 90
+        [70, 80, 90].forEach((w) => {
+          const y = yForWeight(w);
+          ctx.beginPath();
+          ctx.moveTo(paddingLeft, y);
+          ctx.lineTo(width - paddingRight, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(255,255,255,0.6)";
+          ctx.font = "10px system-ui";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${w}kg`, paddingLeft - 4, y);
+        });
+
+        // vertikale Linien 0–4 (Wochenabschnitte)
+        for (let w = 0; w <= 4; w++) {
+          const x = paddingLeft + (w / 4) * chartWidth;
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.beginPath();
+          ctx.moveTo(x, paddingTop);
+          ctx.lineTo(x, height - paddingBottom);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(255,255,255,0.7)";
+          ctx.font = "10px system-ui";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(w.toString(), x, height - paddingBottom + 4);
+        }
+
+        // Punkte sammeln (max. 4 Wochen ab Planstart)
+        const start = parseDateKey(settings.planStart);
+        const points = [];
+
+        Object.entries(data.days).forEach(([key, day]) => {
+          if (!day || typeof day.weight !== "number") return;
+          const date = parseDateKey(key);
+          const diffMs = date - start;
+          const diffDays = Math.floor(diffMs / 86400000);
+          if (diffDays < 0 || diffDays > 27) return;
+
+          const xNorm = diffDays / 7; // 0 bis ~4
+          const x =
+            paddingLeft + (xNorm / 4) * chartWidth;
+          const y = yForWeight(day.weight);
+          points.push({ x, y, diffDays });
+        });
+
+        points.sort((a, b) => a.diffDays - b.diffDays);
+
+        if (points.length > 0) {
+          // Linie
+          ctx.strokeStyle = "rgba(255,255,255,0.85)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, points[0].y);
+          for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+          }
+          ctx.stroke();
+
+          // Punkte
+          ctx.fillStyle = "#ffffff";
+          points.forEach((p) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }
+
+      weightSetBtn.addEventListener("click", () => {
+        const v = parseFloat(weightInput.value.replace(",", "."));
+        if (!isNaN(v) && v > 0) {
+          today.weight = v;
+          saveData(data);
+          updateWeightLabel();
+          renderWeightChart();
+        }
+      });
+
+      // Tag resetten
+      resetDayBtn.addEventListener("click", () => {
+        data.days[todayKey] = {
+          calories: 0,
+          protein: 0,
+          steps: 0,
+          water: 0,
+          tasks: {},
+          weight: null,
+        };
+        Object.assign(today, data.days[todayKey]);
+        updateNutritionUI();
+        updateStepsUI();
+        updateWaterUI();
+        renderTasks();
+        updateWeightLabel();
+        renderWeightChart();
+        saveData(data);
+        updateStatusCard();
+      });
+
+      // Initial render
+      updateWeekUI();
+      updateNutritionUI();
+      updateStepsUI();
+      updateWaterUI();
+      renderTasks();
+      updateWeightLabel();
+      renderWeightChart();
+      updateStatusCard();
+      saveData(data);
+    })();
+  </script>
+</body>
+</html>
